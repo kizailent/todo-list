@@ -357,8 +357,7 @@ develop_flow/
 ├── 13_local_storage.md
 ├── 14_storage_error_handling.md
 ├── 15_accessibility_responsive.md
-├── 16_ci_cd_deploy.md
-└── 17_readme_final_review.md
+└── 16_ci_cd_deploy.md
 ```
 
 ---
@@ -667,25 +666,7 @@ GitHub Actionsによる自動テストとGitHub Pagesへのデプロイを設定
 
 ---
 
-### 17_readme_final_review.md
 
-READMEを作成し、最終確認を行う。
-
-主な内容：
-
-- アプリ概要
-- Demo URL
-- Repository URL
-- 主な機能
-- 使用技術
-- セットアップ方法
-- テスト方法
-- CI/CD
-- localStorage設計
-- 学んだこと
-- 最終E2Eテスト
-
-依存：
 
 - すべての工程
 
