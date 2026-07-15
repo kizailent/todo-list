@@ -47,6 +47,15 @@ function App() {
     setNewTodoTitle("");
   }
 
+  const handleToggleTodo = (id: string) => {
+    setTodos((currentTodos) =>
+    currentTodos.map((todo) =>
+      todo.id===id ? {
+        ...todo, completed: !todo.completed,
+      }: todo,
+    ),);
+  }
+
   return (
     <main className="app">
       <section className="todo-app" aria-labelledby="app-title">
@@ -82,7 +91,8 @@ function App() {
               {todos.map((todo) => (
                 <li className="todo-item" key={todo.id}>
                   <div className="todo-item_content">
-                    <input id={`todo-${todo.id}`} type="checkbox" defaultChecked={todo.completed} />
+                    <input id={`todo-${todo.id}`} type="checkbox" defaultChecked={todo.completed} 
+                    onChange={() => {handleToggleTodo(todo.id)}} />
                     <label htmlFor={`todo-${todo.id}`}>
                       {todo.title}
                     </label>
