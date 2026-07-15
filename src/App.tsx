@@ -56,6 +56,12 @@ function App() {
     ),);
   }
 
+  const handleDeleteTodo = (id:string) => {
+    setTodos((currentTodos) =>
+      currentTodos.filter((todo) => todo.id !== id),
+    );
+  };
+
   return (
     <main className="app">
       <section className="todo-app" aria-labelledby="app-title">
@@ -99,7 +105,9 @@ function App() {
                   </div>
                   <div className="tood-item_actions">
                     <button type="button">編集</button>
-                    <button type="button" aria-label={`${todo.title}を削除`}>削除</button>
+                    <button type="button" aria-label={`${todo.title}を削除`}
+                    onClick={() => {handleDeleteTodo(todo.id)}}
+                    >削除</button>
                   </div>
                 </li>
               ))}
