@@ -1,10 +1,12 @@
+import { useState, type SubmitEvent, } from "react";
+
 import "./App.css";
 
 
 type Todo = {id:string; title:string; completed:boolean;};
 
 
-const todos: Todo[] = [
+const initialTodos: Todo[] = [
   {
     id: "1",
     title: "Reactの基本を学ぶ",
@@ -22,6 +24,29 @@ const todos: Todo[] = [
 
 
 function App() {
+  const [todos, setTodos] = useState<Todo[]>(initialTodos);
+  const [newTodoTitle, setNewTodoTitle] = useState("");
+
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>,)=> {
+    event.preventDefault();
+    const trimmendTitle = newTodoTitle.trim();
+
+    if (trimmendTitle === "") {return;}
+
+    const newTodo: Todo = {
+      id: crypto.randomUUID(),
+      title: trimmendTitle,
+      completed: false,
+    };
+
+    setTodos((currentTodos) => [
+      ...currentTodos,
+      newTodo,
+    ]);
+
+    setNewTodoTitle("");
+  }
+
   return (
     <main className="app">
       <section className="todo-app" aria-labelledby="app-title">
@@ -30,14 +55,19 @@ function App() {
           <p>やることを追加して管理します。</p>
         </header>
 
-        <form className="todo-form">
+        <form className="todo-form" onSubmit={handleSubmit}>
           <div className="todo-form_field">
             <label htmlFor="todo-title">
               新しいTODO
             </label>
-            <input id="todo-title" name="todo-title" type="text" placeholder="例：レポートを書く" autoComplete="off" />
+            <input 
+            id="todo-title" name="todo-title" 
+            type="text" placeholder="例：レポートを書く" 
+            autoComplete="off" value={newTodoTitle} 
+            onChange={(event)=> {setNewTodoTitle(event.target.value)}} 
+            required/>
           </div>
-          <button type="button">追加</button>
+          <button type="submit">追加</button>
         </form>
 
         <section className="todo-list-section" aria-labelledby="todo-list-title">
