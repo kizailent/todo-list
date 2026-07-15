@@ -4,14 +4,15 @@
 
 入力フォームから新しいTODOを追加できるようにする。
 
-この工程ではCRUDの`Create`を実装し、次を学ぶ。
+この工程では、次を学ぶ。
 
 - `useState`
 - controlled input
 - フォーム送信
+- `SubmitEvent`
 - 入力検証
 - `trim`
-- `crypto.randomUUID`
+- `crypto.randomUUID()`
 - 配列を直接変更しないstate更新
 
 ---
@@ -30,7 +31,7 @@ const todos: Todo[] = [
 ];
 ```
 
-現在の配列は固定値なので、画面から新しいTODOを追加できない。
+固定値のため、画面から新しいTODOを追加することはできない。
 
 ---
 
@@ -38,9 +39,9 @@ const todos: Todo[] = [
 
 - TODO配列をstateとして管理する
 - 入力欄の値をstateとして管理する
-- Enterまたは追加ボタンでTODOを追加する
-- 空文字を登録しない
-- 空白だけのTODOを登録しない
+- 追加ボタンでTODOを追加する
+- EnterキーでTODOを追加する
+- 空文字と空白だけの登録を防ぐ
 - 前後の空白を除去する
 - 新しいTODOへIDを設定する
 - 追加後に入力欄を空にする
@@ -49,19 +50,13 @@ const todos: Todo[] = [
 
 ## 4. 今回実装しない内容
 
-- 完了・未完了のstate更新
+- 完了状態の更新
 - TODOの編集
 - TODOの削除
 - フィルター
 - localStorage
 - 独自のエラーメッセージ
 - Playwrightテスト
-
-空文字にはHTMLの`required`を使用する。
-
-空白だけの場合は、追加処理を行わない。
-
-独自のエラー表示は、アクセシビリティ改善工程で追加する。
 
 ---
 
@@ -71,18 +66,16 @@ const todos: Todo[] = [
 src/App.tsx
 ```
 
-CSSは変更しない。
-
 ---
 
-## 6. Reactから`useState`とイベント型を読み込む
+## 6. `useState`と`SubmitEvent`を読み込む
 
 `App.tsx`の先頭を変更する。
 
 ```tsx
 import {
   useState,
-  type FormEvent,
+  type SubmitEvent,
 } from "react";
 
 import "./App.css";
@@ -92,19 +85,21 @@ import "./App.css";
 
 Reactコンポーネント内で、変更される値を管理する。
 
-### `FormEvent`
+### `SubmitEvent`
 
-フォーム送信イベントの型として使用する。
+フォーム送信時に`handleSubmit`が受け取るイベントの型である。
 
 ### `type`
 
-`FormEvent`は型としてのみ使用するため、`type`を付けて読み込む。
+`SubmitEvent`は型としてだけ使用するため、`type`を付けて読み込む。
+
+コード内で使用する前は、VS Codeに「未使用」と表示される。後の手順で使用すると警告は消える。
 
 ---
 
 ## 7. 初期TODO配列の名前を変更する
 
-現在の`todos`を、`initialTodos`へ変更する。
+現在の固定配列を`initialTodos`へ変更する。
 
 ```tsx
 const initialTodos: Todo[] = [
@@ -149,8 +144,8 @@ const [todos, setTodos] =
 |---|---|
 | `todos` | 現在のTODO配列 |
 | `setTodos` | TODO配列を更新する関数 |
-| `Todo[]` | stateへ保存する値の型 |
-| `initialTodos` | 最初に使用する値 |
+| `Todo[]` | stateの型 |
+| `initialTodos` | 初期値 |
 
 ### 入力値
 
@@ -161,21 +156,20 @@ const [newTodoTitle, setNewTodoTitle] =
 
 | 名前 | 役割 |
 |---|---|
-| `newTodoTitle` | 入力欄の現在の文字列 |
+| `newTodoTitle` | 入力欄の現在値 |
 | `setNewTodoTitle` | 入力値を更新する関数 |
-| `""` | 最初は空文字 |
 
-初期値が文字列なので、TypeScriptはこのstateを`string`型と推論する。
+初期値が`""`なので、TypeScriptはこのstateを`string`型と推論する。
 
 ---
 
-## 9. 追加処理を作る
+## 9. TODO追加処理を作る
 
-stateの下に追加する。
+stateの下へ追加する。
 
 ```tsx
 const handleSubmit = (
-  event: FormEvent<HTMLFormElement>,
+  event: SubmitEvent<HTMLFormElement>,
 ) => {
   event.preventDefault();
 
@@ -202,47 +196,35 @@ const handleSubmit = (
 
 ---
 
-## 10. `preventDefault`
+## 10. 追加処理の意味
+
+### `event.preventDefault()`
 
 ```tsx
 event.preventDefault();
 ```
 
-フォームは通常、送信するとページを再読み込みする。
+フォーム送信によるページ再読み込みを停止する。
 
-今回はReactの中でTODOを追加するため、通常の送信動作を停止する。
-
-```text
-フォーム送信
-↓
-ページの再読み込みを止める
-↓
-React stateを更新する
-```
+今回はページを移動せず、Reactのstateを更新する。
 
 ---
 
-## 11. `trim`
+### `trim()`
 
 ```tsx
 const trimmedTitle = newTodoTitle.trim();
 ```
 
-文字列の前後にある空白を除去する。
-
-例：
+入力された文字列の前後にある空白を除去する。
 
 ```text
 "   レポートを書く   "
-```
-
-結果：
-
-```text
+↓
 "レポートを書く"
 ```
 
-半角スペースだけの入力は、`trim`後に空文字になる。
+空白だけの入力は、`trim()`後に空文字になる。
 
 ```text
 "     "
@@ -252,7 +234,7 @@ const trimmedTitle = newTodoTitle.trim();
 
 ---
 
-## 12. 空文字の登録防止
+### 空文字の確認
 
 ```tsx
 if (trimmedTitle === "") {
@@ -260,13 +242,13 @@ if (trimmedTitle === "") {
 }
 ```
 
-タイトルが空文字の場合は、そこで処理を終了する。
+空文字の場合は、そこで関数を終了する。
 
-TODOの作成やstate更新は行われない。
+TODOの作成やstate更新は行わない。
 
 ---
 
-## 13. 新しいTODOを作る
+### 新しいTODOの作成
 
 ```tsx
 const newTodo: Todo = {
@@ -276,27 +258,13 @@ const newTodo: Todo = {
 };
 ```
 
-### `crypto.randomUUID()`
-
-重複しにくいUUID形式の文字列を生成する。
-
-例：
-
-```text
-550e8400-e29b-41d4-a716-446655440000
-```
-
-### `title`
-
-前後の空白を除去した文字列を保存する。
-
-### `completed`
-
-新しいTODOは未完了なので、`false`にする。
+- `id`：新しい識別子
+- `title`：空白を除去したタイトル
+- `completed`：新規TODOなので`false`
 
 ---
 
-## 14. TODO配列を更新する
+### TODO配列の更新
 
 ```tsx
 setTodos((currentTodos) => [
@@ -305,55 +273,39 @@ setTodos((currentTodos) => [
 ]);
 ```
 
-### `currentTodos`
-
-更新直前のTODO配列を表す。
-
-### スプレッド構文
-
-```tsx
-...currentTodos
-```
-
-現在のTODOを、新しい配列へ展開する。
-
-その後ろに`newTodo`を追加する。
+現在のTODOを新しい配列へ展開し、その末尾に新しいTODOを追加する。
 
 ```text
-現在のTODO配列
+現在のTODO
 +
 新しいTODO
 ↓
 新しい配列
 ```
 
-元の配列へ直接`push`しない。
-
-避ける例：
+次のように、state配列を直接変更しない。
 
 ```tsx
 todos.push(newTodo);
 ```
 
-Reactでは、新しい配列を作ってstateを更新する。
-
 ---
 
-## 15. 入力欄を空に戻す
+### 入力欄を空にする
 
 ```tsx
 setNewTodoTitle("");
 ```
 
-TODOを追加した後、入力stateを空文字へ戻す。
+TODO追加後に入力stateを空文字へ戻す。
 
-入力欄もstateと同期しているため、画面上の文字も消える。
+入力欄の`value`もstateと連動しているため、画面上の文字も消える。
 
 ---
 
-## 16. formを変更する
+## 11. formへ`onSubmit`を設定する
 
-現在のformに`onSubmit`を追加する。
+現在のformを変更する。
 
 ```tsx
 <form
@@ -366,9 +318,9 @@ TODOを追加した後、入力stateを空文字へ戻す。
 
 ---
 
-## 17. inputをcontrolled inputにする
+## 12. inputをcontrolled inputにする
 
-入力欄へ次を追加する。
+入力欄を次のように変更する。
 
 ```tsx
 <input
@@ -391,7 +343,7 @@ TODOを追加した後、入力stateを空文字へ戻す。
 value={newTodoTitle}
 ```
 
-入力欄に表示する値をReact stateから受け取る。
+入力欄に表示する値をstateから受け取る。
 
 ### `onChange`
 
@@ -401,9 +353,9 @@ onChange={(event) => {
 }}
 ```
 
-ユーザーが入力するたびに、stateを更新する。
+入力内容が変わるたびに、入力stateを更新する。
 
-### controlled input
+### controlled inputの流れ
 
 ```text
 ユーザーが入力する
@@ -414,7 +366,7 @@ newTodoTitleが更新される
 ↓
 valueへ新しい文字列が渡される
 ↓
-入力欄が更新される
+入力欄が再表示される
 ```
 
 ### `required`
@@ -423,13 +375,13 @@ valueへ新しい文字列が渡される
 required
 ```
 
-空のままフォームを送信できないようにする。
+未入力のままフォームを送信できないようにする。
 
-空白だけの場合は`required`では防げないため、`trim`でも確認する。
+空白だけの入力は`required`では防げないため、`trim()`でも確認する。
 
 ---
 
-## 18. 追加ボタンを変更する
+## 13. 追加ボタンを変更する
 
 現在：
 
@@ -447,15 +399,41 @@ required
 </button>
 ```
 
-`type="submit"`にすることで、クリック時にformを送信する。
+`type="submit"`にすると、クリック時にformが送信される。
 
-入力欄でEnterを押した場合も、同じ`handleSubmit`が実行される。
+入力欄でEnterを押した場合も同じ`handleSubmit`が実行される。
 
 ---
 
-## 19. 実装後の主要部分
+## 14. 実装後の主要部分
 
 ```tsx
+import {
+  useState,
+  type SubmitEvent,
+} from "react";
+
+import "./App.css";
+
+type Todo = {
+  id: string;
+  title: string;
+  completed: boolean;
+};
+
+const initialTodos: Todo[] = [
+  {
+    id: "1",
+    title: "Reactの基本を学ぶ",
+    completed: false,
+  },
+  {
+    id: "2",
+    title: "静的な画面構造を作る",
+    completed: true,
+  },
+];
+
 function App() {
   const [todos, setTodos] =
     useState<Todo[]>(initialTodos);
@@ -464,7 +442,7 @@ function App() {
     useState("");
 
   const handleSubmit = (
-    event: FormEvent<HTMLFormElement>,
+    event: SubmitEvent<HTMLFormElement>,
   ) => {
     event.preventDefault();
 
@@ -520,30 +498,28 @@ function App() {
         </button>
       </form>
 
-      {/* TODO一覧は現在のmapを使用する */}
+      {/* 現在のTODO一覧部分をそのまま使用する */}
     </main>
   );
 }
-```
 
-TODO一覧部分では、すでにstateとなった`todos`がそのまま使用される。
+export default App;
+```
 
 ---
 
-## 20. 処理の流れ
+## 15. 処理の流れ
 
 ```text
 入力欄へ文字を入力する
 ↓
-onChangeが実行される
-↓
-newTodoTitleが更新される
+onChangeでnewTodoTitleを更新する
 ↓
 追加ボタンまたはEnterでフォーム送信
 ↓
 handleSubmitが実行される
 ↓
-ページ再読み込みを防止する
+ページ再読み込みを防ぐ
 ↓
 前後の空白を除去する
 ↓
@@ -560,7 +536,7 @@ Reactが一覧を再表示する
 
 ---
 
-## 21. 動作確認
+## 16. 動作確認
 
 開発サーバーを起動する。
 
@@ -581,7 +557,7 @@ TypeScriptを学ぶ
 - TODO一覧の末尾に追加される
 - 登録件数が1件増える
 - 新しいTODOは未完了になる
-- 追加後に入力欄が空になる
+- 入力欄が空になる
 
 ### Enterによる追加
 
@@ -604,11 +580,9 @@ TypeScriptを学ぶ
 Reactを復習する
 ```
 
-前後の空白が表示されないことを確認する。
-
 ### 空文字
 
-入力せずに追加する。
+未入力で追加する。
 
 確認：
 
@@ -635,32 +609,32 @@ Reactを復習する
 確認：
 
 - 3件とも表示される
-- 登録順に一覧の末尾へ追加される
-- IDの重複に関する警告がない
+- 入力した順番で末尾に追加される
+- `key`の重複警告がない
 
 ---
 
-## 22. キーボード操作
+## 17. よくあるミス
 
-- Tabキーで入力欄へ移動できる
-- 文字を入力できる
-- EnterでTODOを追加できる
-- 追加後も入力欄を再利用できる
-- ページが再読み込みされない
+### `FormEvent`を使用する
 
----
-
-## 23. よくあるミス
-
-### `useState`をimportしていない
+今回の環境では非推奨警告が表示されるため、次を使用する。
 
 ```tsx
-import { useState } from "react";
+type SubmitEvent
 ```
 
-が必要である。
+```tsx
+event: SubmitEvent<HTMLFormElement>
+```
 
-### `onSubmit`をformへ付けていない
+### importが未使用と表示される
+
+`useState`と`SubmitEvent`をimportしただけでは未使用になる。
+
+stateと`handleSubmit`まで実装すると警告は消える。
+
+### `onSubmit`を付け忘れる
 
 ```tsx
 <form onSubmit={handleSubmit}>
@@ -674,21 +648,13 @@ import { useState } from "react";
 
 へ変更する。
 
-### `preventDefault`を忘れる
+### `preventDefault()`を忘れる
 
 フォーム送信時にページが再読み込みされる。
 
-```tsx
-event.preventDefault();
-```
-
 ### `value`だけを指定する
 
-```tsx
-value={newTodoTitle}
-```
-
-だけで`onChange`がないと、入力値を変更できない。
+`value`と`onChange`を両方設定する。
 
 ### state配列へ`push`する
 
@@ -698,24 +664,9 @@ value={newTodoTitle}
 todos.push(newTodo);
 ```
 
-新しい配列を作る。
+新しい配列を作って更新する。
 
-```tsx
-setTodos((currentTodos) => [
-  ...currentTodos,
-  newTodo,
-]);
-```
-
-### `trim`前の文字列を保存する
-
-次を保存する。
-
-```tsx
-title: trimmedTitle
-```
-
-### `crypto.randomUUID`を呼び出していない
+### `crypto.randomUUID`に括弧がない
 
 誤り：
 
@@ -731,7 +682,7 @@ id: crypto.randomUUID()
 
 ---
 
-## 24. 最終確認
+## 18. 最終確認
 
 ```bash
 npm run lint
@@ -740,15 +691,16 @@ npm run build
 
 確認すること：
 
+- `FormEvent`の非推奨警告がない
+- importの未使用警告がない
 - lintが成功する
 - buildが成功する
 - Consoleにエラーがない
-- `key`の重複警告がない
 - TODO追加時にページが再読み込みされない
 
 ---
 
-## 25. 発生したエラーの記録欄
+## 19. 発生したエラーの記録欄
 
 ```text
 発生した現象：
@@ -766,18 +718,19 @@ npm run build
 
 ---
 
-## 26. 完了条件
+## 20. 完了条件
 
 - [ ] `useState`を読み込んだ
-- [ ] `FormEvent`型を読み込んだ
+- [ ] `SubmitEvent`を型として読み込んだ
+- [ ] `FormEvent`を使用していない
 - [ ] TODO配列をstateとして管理している
 - [ ] 入力値をstateとして管理している
 - [ ] inputへ`value`を設定している
 - [ ] inputへ`onChange`を設定している
 - [ ] formへ`onSubmit`を設定している
 - [ ] 追加ボタンが`type="submit"`になっている
-- [ ] `preventDefault`を使用している
-- [ ] `trim`を使用している
+- [ ] `preventDefault()`を使用している
+- [ ] `trim()`を使用している
 - [ ] 空文字を追加できない
 - [ ] 空白だけのTODOを追加できない
 - [ ] 前後の空白が除去される
@@ -792,7 +745,7 @@ npm run build
 
 ---
 
-## 27. 次の工程
+## 21. 次の工程
 
 次は次のファイルへ進む。
 
@@ -806,7 +759,7 @@ develop_flow/06_toggle_todo.md
 
 - checkboxの`checked`
 - checkboxの`onChange`
-- IDによる対象TODOの特定
+- IDによるTODOの特定
 - `map`による特定要素の更新
 - オブジェクトのスプレッド構文
 - stateと画面の同期
