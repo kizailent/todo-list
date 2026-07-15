@@ -1,5 +1,26 @@
 import "./App.css";
 
+
+type Todo = {id:string; title:string; completed:boolean;};
+
+
+const todos: Todo[] = [
+  {
+    id: "1",
+    title: "Reactの基本を学ぶ",
+    completed: false,
+  },
+  {
+    id: "2",
+    title: "静的な画面構造を作る",
+    completed: true,
+  },
+]
+
+// デバッグ用
+// const todos: Todo[] = []
+
+
 function App() {
   return (
     <main className="app">
@@ -22,31 +43,28 @@ function App() {
         <section className="todo-list-section" aria-labelledby="todo-list-title">
           <div className="todo-list-section_header">
             <h2 id="todo-list-title">TODO一覧</h2>
-            <p>未完了<strong>2件</strong></p>
+            <p>登録<strong>{todos.length}件</strong></p>
           </div>
-          <ul className="todo-list">
-            <li className="todo-item">
-              <div className="todo-item_content">
-                <input id="todo-1" type="checkbox" />
-                <label htmlFor="todo-1">Reactの基本を学ぶ</label>
-              </div>
-              <div className="todo-item_actions">
-                <button type="button">編集</button>
-                <button type="button" aria-label="Reactの基本を学ぶを削除">削除</button>
-              </div>
-            </li>
-            <li className="todo-item">
-              <div className="todo-item_content">
-                <input id="todo-2" type="checkbox" defaultChecked />
-                <label htmlFor="todo-2">静的な画面構造を作る</label>
-              </div>
-              <div className="todo-item_actions">
-                <button type="button">編集</button>
-                <button type="button" aria-label="静的ながめん構造を作るを削除">削除</button>
-              </div>
-            </li>
-          </ul>
-          <p className="todo-list_empty" hidden>TODOはまだありません。</p>
+          {todos.length ===0 ?(
+            <p className="todo-list_empty">TODOはまだありません。</p>
+          ) : (
+            <ul className="todo-list">
+              {todos.map((todo) => (
+                <li className="todo-item" key={todo.id}>
+                  <div className="todo-item_content">
+                    <input id={`todo-${todo.id}`} type="checkbox" defaultChecked={todo.completed} />
+                    <label htmlFor={`todo-${todo.id}`}>
+                      {todo.title}
+                    </label>
+                  </div>
+                  <div className="tood-item_actions">
+                    <button type="button">編集</button>
+                    <button type="button" aria-label={`${todo.title}を削除`}>削除</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
         <footer className="todo-footer">
           <fieldset className="todo-filters">
